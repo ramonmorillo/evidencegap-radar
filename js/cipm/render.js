@@ -63,43 +63,50 @@ function textBlock(label, text) {
 }
 
 export function resultCard(r) {
-  const title = [r.nombreComercial, r.principioActivo].filter(Boolean).map(esc).join(" · ");
+  const title = r.nombreComercial || r.principioActivo;
   const cn = r.codigoNacional.length ? r.codigoNacional.map(esc).join(", ") : null;
   const cls = blockClass(r);
   return `
   <details class="cipm-result ${cls}${r.demo ? " is-demo" : ""}">
     <summary>
+      <div class="cipm-result-title">${val(title)}</div>
+      ${r.principioActivo && r.nombreComercial ? `<div class="cipm-result-ingredient">${esc(r.principioActivo)}</div>` : ""}
       <div class="cipm-result-head">
+        ${r.atc ? `<span class="cipm-atc">${esc(r.atc)}</span>` : ""}
         <span class="cipm-num">${esc(sourceLabel(r))}</span>
         <span class="cipm-date">${r.fecha ? esc(formatDate(r.fecha)) : NA}</span>
+      </div>
+      <div class="cipm-result-tags">
         ${r.bloque && r.fuente !== "nota" ? `<span class="cipm-block ${cls}">${esc(r.bloque)}</span>` : ""}
         ${r.apartado && r.fuente !== "nota" ? `<span class="cipm-type">${esc(r.apartado)}</span>` : ""}
         ${r.provisional ? `<span class="cipm-prov-badge" title="Las notas informativas solo recogen propuestas positivas y tienen carácter provisional">Provisional</span>` : ""}
         ${r.huerfano ? `<span class="cipm-type" title="Marcado con H* en la nota informativa">Huérfano</span>` : ""}
         ${r.demo ? demoBadge() : ""}
       </div>
-      <div class="cipm-result-title">${title || NA}${r.atc ? ` <span class="cipm-atc">${esc(r.atc)}</span>` : ""}</div>
       ${r.decision ? `<div class="cipm-result-decision">${esc(r.decision)}</div>` : ""}
     </summary>
     <div class="cipm-result-body">
-      <dl class="cipm-dl">
-        <dt>Documento</dt><dd>${r.fuente === "nota" ? "Nota informativa (provisional)" : r.cipm ? `Acuerdos CIPM, sesión ${esc(r.cipm)}` : NA}</dd>
-        <dt>Fecha de la sesión</dt><dd>${r.fecha ? esc(formatDate(r.fecha)) + ` <small>(${esc(r.fecha)})</small>` : NA}</dd>
-        <dt>Bloque</dt><dd>${val(r.bloque)}</dd>
-        <dt>Apartado</dt><dd>${val(r.apartado)}</dd>
-        <dt>Nombre comercial</dt><dd>${val(r.nombreComercial)}</dd>
-        <dt>Principio activo</dt><dd>${val(r.principioActivo)}</dd>
-        <dt>Código ATC</dt><dd>${val(r.atc)}</dd>
-        <dt>Laboratorio</dt><dd>${val(r.laboratorio)}</dd>
-        <dt>Código nacional</dt><dd>${cn ? cn : NA}</dd>
-        <dt>Prescripción y dispensación</dt><dd>${val(r.condiciones)}</dd>
-        <dt>Página</dt><dd>${r.pagina ? esc(r.pagina) : NA}</dd>
-        <dt>Fuente</dt><dd>${docLink(r)}</dd>
-      </dl>
-      ${textBlock("Acuerdo (texto literal)", r.acuerdo)}
+      <div class="cipm-result-source"><strong>Documento fuente</strong> ${docLink(r)}</div>
+      ${textBlock("Acuerdo (texto literal)", r.acuerdo) || textBlock("Decisión (extracto)", r.decision)}
       ${textBlock("Indicación objeto del expediente", r.indicacionObjeto)}
       ${textBlock(r.fuente === "nota" ? "Indicación" : "Indicación terapéutica autorizada", r.indicacion)}
       ${textBlock("Indicación terapéutica financiada", r.indicacionFinanciada)}
+      <details class="cipm-record-data">
+        <summary>Datos del expediente</summary>
+        <dl class="cipm-dl">
+          <dt>Documento</dt><dd>${r.fuente === "nota" ? "Nota informativa (provisional)" : r.cipm ? `Acuerdos CIPM, sesión ${esc(r.cipm)}` : NA}</dd>
+          <dt>Fecha de la sesión</dt><dd>${r.fecha ? esc(formatDate(r.fecha)) + ` <small>(${esc(r.fecha)})</small>` : NA}</dd>
+          <dt>Bloque</dt><dd>${val(r.bloque)}</dd>
+          <dt>Apartado</dt><dd>${val(r.apartado)}</dd>
+          <dt>Nombre comercial</dt><dd>${val(r.nombreComercial)}</dd>
+          <dt>Principio activo</dt><dd>${val(r.principioActivo)}</dd>
+          <dt>Código ATC</dt><dd>${val(r.atc)}</dd>
+          <dt>Laboratorio</dt><dd>${val(r.laboratorio)}</dd>
+          <dt>Código nacional</dt><dd>${cn ? cn : NA}</dd>
+          <dt>Prescripción y dispensación</dt><dd>${val(r.condiciones)}</dd>
+          <dt>Página</dt><dd>${r.pagina ? esc(r.pagina) : NA}</dd>
+        </dl>
+      </details>
       ${textBlock("Extracto", r.extracto)}
       ${r.truncado ? `<p class="cipm-muted cipm-trunc">Algún texto se ha recortado por su extensión ([…]). Consulta el documento fuente para el texto completo.</p>` : ""}
     </div>
@@ -126,17 +133,23 @@ function historyGroup(g) {
     g.counts.nota ? `<span class="cipm-prov-badge">${g.counts.nota} en notas informativas</span>` : "",
     g.counts.otro ? `<span class="cipm-block">${g.counts.otro} en otros apartados</span>` : ""
   ].filter(Boolean).join(" ");
+  const timeline = g.records.map((r, i) => {
+    const year = r.fecha?.slice(0, 4) || "Sin fecha";
+    const previousYear = g.records[i - 1]?.fecha?.slice(0, 4) || "Sin fecha";
+    const heading = i === 0 || year !== previousYear ? `<h4 class="cipm-timeline-year">${esc(year)}</h4>` : "";
+    return `<li class="cipm-tl-item ${blockClass(r)}">${heading}<div class="cipm-timeline-entry"><span class="cipm-tl-dot" aria-hidden="true"></span>${resultCard(r)}</div></li>`;
+  }).join("");
   return `
   <section class="cipm-hgroup">
     <div class="cipm-hgroup-head">
-      <div class="cipm-hgroup-title">${g.principios.map(esc).join(" / ") || "Principio activo no disponible"}
-        ${g.atc.map(a => `<span class="cipm-atc">${esc(a)}</span>`).join(" ")}</div>
+      <h3 class="cipm-hgroup-title">${g.principios.map(esc).join(" / ") || "Principio activo no disponible"}
+        ${g.atc.map(a => `<span class="cipm-atc">${esc(a)}</span>`).join(" ")}</h3>
       <div class="cipm-hgroup-meta">${n} aparicion${n !== 1 ? "es" : ""}${range ? ` · ${esc(range)}` : ""}
         ${g.marcas.length ? ` · ${g.marcas.map(esc).join(", ")}` : ""}</div>
       <div class="cipm-hgroup-counts">${parts}</div>
     </div>
     <ol class="cipm-timeline">
-      ${g.records.map(r => `<li class="cipm-tl-item ${blockClass(r)}"><span class="cipm-tl-dot" aria-hidden="true"></span>${resultCard(r)}</li>`).join("")}
+      ${timeline}
     </ol>
   </section>`;
 }

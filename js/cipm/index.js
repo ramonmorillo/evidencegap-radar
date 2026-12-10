@@ -27,6 +27,7 @@ async function setup() {
   const scopeSel   = $("cipmScope");
   const sourceSel  = $("cipmSource");
   const yearSel    = $("cipmYear");
+  const filterCount = $("cipmFilterCount");
   const exportBtn  = $("cipmExport");
   const out        = $("cipmResults");
   const countEl    = $("cipmCount");
@@ -79,10 +80,12 @@ async function setup() {
     state.tipo = typeSel.value;
     state.order = orderSel.value;
     state.view = viewSel ? viewSel.value : "list";
-    const browsing = Boolean(state.tipo || sourceSel.value || yearSel.value);
+    const activeFilters = [state.tipo, sourceSel.value, yearSel.value].filter(Boolean).length;
+    filterCount.hidden = activeFilters === 0;
+    filterCount.textContent = activeFilters ? `${activeFilters} ${activeFilters === 1 ? "activo" : "activos"}` : "";
     hits = [];
     exportBtn.disabled = true;
-    if (!state.query.trim() && !browsing) {
+    if (!state.query.trim() && !activeFilters) {
       countEl.textContent = "";
       out.innerHTML = renderIdle(state.data.records.length);
       return;

@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="icon" href="data:," />
   <link rel="stylesheet" href="styles.css?v=20260217_5" />
-  <link rel="stylesheet" href="css/cipm.css?v=20261002_4" />
+  <link rel="stylesheet" href="css/cipm.css?v=20261210_1" />
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "5a04dad56e064c7ab68ffed70d23e732"}'></script><!-- End Cloudflare Web Analytics -->
 </head>
 
@@ -181,45 +181,37 @@
 
       <h2>Buscar en CIPM</h2>
       <div class="cipm-search-row" role="search">
-        <input id="cipmQuery" type="search" placeholder="Principio activo, nombre comercial o código nacional" aria-label="Texto de búsqueda CIPM" autocomplete="off" spellcheck="false" />
-        <button id="cipmSearch" class="cipm-primary" type="button">Buscar</button>
-        <button id="cipmClear" class="secondary" type="button">Limpiar</button>
-      </div>
-
-      <div class="cipm-filters">
-        <label>Buscar por
+        <label class="cipm-field">Buscar por
           <select id="cipmScope">
             <option value="medicine">Medicamento, CN o ATC</option>
             <option value="indication">Indicación documentada</option>
             <option value="session">Número de sesión</option>
           </select>
         </label>
-        <label>Documento
-          <select id="cipmSource">
-            <option value="">Todos los documentos</option>
-            <option value="acuerdos">Acuerdos de sesión</option>
-            <option value="nota">Notas informativas provisionales</option>
-          </select>
+        <label class="cipm-field">Consulta
+          <input id="cipmQuery" type="search" placeholder="Principio activo, nombre comercial, CN o ATC" autocomplete="off" spellcheck="false" />
         </label>
-        <label>Año de reunión
-          <select id="cipmYear"><option value="">Todos los años</option></select>
-        </label>
-        <label>Tipo de acuerdo
-          <select id="cipmType"><option value="">Todos los tipos</option></select>
-        </label>
-        <label>Orden
-          <select id="cipmOrder">
-            <option value="desc">Más reciente primero</option>
-            <option value="asc">Más antiguo primero</option>
-          </select>
-        </label>
-        <label>Vista
-          <select id="cipmView">
-            <option value="list">Lista</option>
-            <option value="history">Histórico por principio activo</option>
-          </select>
-        </label>
+        <button id="cipmSearch" class="cipm-primary" type="button">Buscar</button>
       </div>
+
+      <details class="cipm-filter-panel" id="cipmFilters">
+        <summary>Filtros <span id="cipmFilterCount" class="cipm-filter-count" hidden></span></summary>
+        <div class="cipm-filters">
+          <label class="cipm-field cipm-filter-type">Tipo de acuerdo
+            <select id="cipmType"><option value="">Todos los tipos</option></select>
+          </label>
+          <label class="cipm-field">Documento
+            <select id="cipmSource">
+              <option value="">Todos los documentos</option>
+              <option value="acuerdos">Acuerdos de sesión</option>
+              <option value="nota">Notas informativas provisionales</option>
+            </select>
+          </label>
+          <label class="cipm-field">Año de reunión
+            <select id="cipmYear"><option value="">Todos los años</option></select>
+          </label>
+        </div>
+      </details>
 
       <div id="cipmMeta" class="cipm-meta"></div>
       <p class="cipm-muted">
@@ -230,11 +222,28 @@
     </section>
 
     <section class="card">
-      <div class="results-header">
-        <h2>Apariciones en acuerdos CIPM</h2>
-        <span id="cipmCount" class="cipm-count" aria-live="polite"></span>
+      <div class="cipm-results-bar">
+        <div>
+          <h2>Apariciones en acuerdos CIPM</h2>
+          <span id="cipmCount" class="cipm-count" aria-live="polite"></span>
+        </div>
+        <div class="cipm-view-tools">
+          <label class="cipm-field">Vista
+            <select id="cipmView">
+              <option value="list">Lista</option>
+              <option value="history">Histórico por principio activo</option>
+            </select>
+          </label>
+          <label class="cipm-field">Orden
+            <select id="cipmOrder">
+              <option value="desc">Más reciente primero</option>
+              <option value="asc">Más antiguo primero</option>
+            </select>
+          </label>
+          <button id="cipmClear" class="secondary" type="button">Limpiar búsqueda y filtros</button>
+          <button id="cipmExport" class="secondary" type="button" disabled>Descargar CSV</button>
+        </div>
       </div>
-      <button id="cipmExport" class="secondary" type="button" disabled>Descargar resultados en CSV</button>
       <div id="cipmResults"></div>
     </section>
 

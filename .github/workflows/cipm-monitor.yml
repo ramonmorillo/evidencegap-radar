@@ -9,6 +9,7 @@ permissions:
   contents: write
   pull-requests: write
   issues: write
+  pages: write
 
 concurrency:
   group: cipm-monitor
@@ -33,6 +34,30 @@ jobs:
           if ! command -v pdftotext >/dev/null; then
             sudo apt-get update
             sudo apt-get install -y poppler-utils
+          fi
+
+      - name: Validar notas nuevas para publicación directa
+        run: python3 -B scripts/cipm_monitor.py --new-notes-only --report /tmp/cipm-monitor-report.json
+
+      - name: Publicar notas nuevas validadas
+        run: |
+          if [ -n "$(git status --porcelain -- fuentes data/cipm.json data/cipm-monitor.json)" ]; then
+            python3 -B -m unittest discover -s scripts -p 'test_*.py' -v
+            git diff --check
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git add fuentes data/cipm.json data/cipm-monitor.json
+            git commit -m 'Publica notas CIPM nuevas validadas'
+            git push origin "HEAD:refs/heads/$BASE_BRANCH"
+          fi
+
+          # A push by the workflow token does not start a branch-based Pages build.
+          # Retry on the next run when a publication request failed after the push.
+          if [ "$(git log -1 --format=%s)" = 'Publica notas CIPM nuevas validadas' ]; then
+            latest=$(gh api "repos/$GH_REPO/pages/builds/latest" --jq '[.commit, .status] | join(" ")')
+            if [ "$latest" != "$(git rev-parse HEAD) built" ] && [ "$latest" != "$(git rev-parse HEAD) building" ] && [ "$latest" != "$(git rev-parse HEAD) queued" ]; then
+              gh api --method POST "repos/$GH_REPO/pages/builds" --jq .status
+            fi
           fi
 
       - name: Comprobar novedades y validar el lote
@@ -94,7 +119,7 @@ jobs:
           report = json.loads(path.read_text()) if path.exists() else {}
           run = f"{os.environ['GITHUB_SERVER_URL']}/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['GITHUB_RUN_ID']}"
           body = ('La comprobación automática no ha podido completar la actualización. '
-                  'La base publicada no se ha modificado.\n\n'
+                  'Revisar el paso fallido para confirmar el estado de publicación.\n\n'
                   'Puede deberse a un documento nuevo no reconocido, a un cambio del índice '
                   'o a un fallo de acceso a Sanidad. Revisar antes de incorporar datos.\n\n'
                   f"Tipo de fallo: `{report.get('error', 'ejecución')}`.\n\n"
@@ -116,5 +141,5 @@ jobs:
         run: |
           issue=$(gh issue list --state open --search '"CIPM: actualización automática pendiente" in:title' --json number,title --jq '.[] | select(.title == "CIPM: actualización automática pendiente") | .number' | head -n 1)
           if [ -n "$issue" ]; then
-            gh issue close "$issue" --comment 'La comprobación y validación han vuelto a completarse correctamente. Cualquier actualización de datos requiere revisar y fusionar su PR.'
+            gh issue close "$issue" --comment 'La comprobación y validación han vuelto a completarse correctamente. Las notas nuevas validadas se publican automáticamente. Los demás cambios mantienen revisión por PR.'
           fi

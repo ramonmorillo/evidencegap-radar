@@ -28,19 +28,27 @@ function sourceLabel(r) {
   return r.cipm ? `CIPM ${r.cipm}` : "CIPM";
 }
 
+export function sourceLinks(r) {
+  const page = r.pagina ? `#page=${r.pagina}` : "";
+  return {
+    official: r.url ? (page ? r.url.split("#")[0] + page : r.url) : "",
+    local: r.archivo ? r.archivo + (/\.md$/i.test(r.archivo) ? "" : page) : ""
+  };
+}
+
 function docLink(r) {
   const markdown = /\.md$/i.test(r.archivo || "");
-  const page = !markdown && r.pagina ? `#page=${r.pagina}` : "";
+  const links = sourceLinks(r);
   const pTxt = r.pagina ? ` (p. ${r.pagina})` : "";
   // #page=N lo interpretan la mayoría de visores PDF de navegador
   if (r.url) {
     const local = r.archivo
-      ? `<small class="cipm-muted"> · <a href="${esc(r.archivo + page)}" target="_blank" rel="noopener">copia local</a></small>`
+      ? `<small class="cipm-muted"> · <a href="${esc(links.local)}" target="_blank" rel="noopener">copia local</a></small>`
       : "";
-    return `<a href="${esc(r.url + page)}" target="_blank" rel="noopener noreferrer">Abrir documento oficial${pTxt}</a>${local}`;
+    return `<a href="${esc(links.official)}" target="_blank" rel="noopener noreferrer">Abrir documento oficial${pTxt}</a>${local}`;
   }
   if (r.archivo) {
-    return `<a href="${esc(r.archivo + page)}" target="_blank" rel="noopener">${markdown ? "Abrir fuente Markdown" : "Abrir PDF"}${pTxt}</a>
+    return `<a href="${esc(links.local)}" target="_blank" rel="noopener">${markdown ? "Abrir fuente Markdown" : "Abrir PDF"}${pTxt}</a>
       <small class="cipm-muted"> · ${markdown ? "transcripción aportada en Markdown; cotejar con el documento oficial" : "copia local del documento publicado por el Ministerio"}</small>`;
   }
   return r.demo
@@ -135,27 +143,33 @@ function historyGroup(g) {
 
 export function renderEmpty(coverage) {
   return `<div class="empty-state cipm-empty"><p><b>Sin resultados</b></p>
-    <p>No se han encontrado apariciones de este medicamento en la base de datos disponible.</p>
-    ${coverage ? `<p class="cipm-muted cipm-coverage-note">Cobertura actual: ${esc(coverage)}. Que no aparezca no implica que el medicamento no haya pasado por la CIPM fuera de esos documentos.</p>` : ""}</div>`;
+    <p>La búsqueda no tiene coincidencias en la base de datos disponible.</p>
+    ${coverage ? `<p class="cipm-muted cipm-coverage-note">Documentos incorporados: ${esc(coverage)}. Que no aparezca no implica que el medicamento no haya pasado por la CIPM fuera de esos documentos.</p>` : ""}</div>`;
 }
 
 export function renderFilteredOut(n) {
   return `<div class="empty-state cipm-empty"><p><b>Sin resultados con este filtro</b></p>
-    <p>Hay ${n} aparicion${n !== 1 ? "es" : ""} de este medicamento, pero ninguna del tipo de acuerdo seleccionado.
-    Selecciona «Todos los tipos» para verlas.</p></div>`;
+    <p>Hay ${n} registro${n !== 1 ? "s" : ""} antes de aplicar los filtros. Ajusta el tipo de acuerdo, el documento o el año.</p></div>`;
 }
 
 export function renderIdle(total) {
-  return `<div class="cipm-idle">Introduce un principio activo, nombre comercial, código nacional o código ATC.
+  return `<div class="cipm-idle">Introduce un término o selecciona un filtro para explorar la base documental.
     <span class="cipm-idle-count">${total} registro${total !== 1 ? "s" : ""} en la base de datos local.</span></div>`;
 }
 
 /** Resumen breve, también para los estados sin resultados. */
 export function coverageText(docs) {
   if (!Array.isArray(docs) || !docs.length) return "";
-  const dates = docs.map(d => d.fecha).filter(Boolean).sort();
-  const years = dates.length ? `${dates[0].slice(0, 4)}–${dates[dates.length - 1].slice(0, 4)}` : "";
-  return [`${docs.length} documentos`, years].filter(Boolean).join(" · ");
+  return [["acuerdos", "Actas"], ["nota", "Notas provisionales"]]
+    .map(([type, label]) => {
+      const entries = docs.filter(doc => doc.tipo === type);
+      if (!entries.length) return "";
+      const dates = entries.map(doc => doc.fecha).filter(Boolean).sort();
+      const first = dates[0];
+      const last = dates.at(-1);
+      const range = first === last ? formatDate(first) : `${formatDate(first)}–${formatDate(last)}`;
+      return `${label}: ${entries.length}${range ? ` (${range})` : ""}`;
+    }).filter(Boolean).join(" · ");
 }
 
 /** Cobertura agrupada por año, visible solo cuando se solicita. */

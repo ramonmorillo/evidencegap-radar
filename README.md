@@ -209,9 +209,24 @@ fuentes/            PDF oficiales de la CIPM + fuentes.json (enlaces oficiales, 
 scripts/cipm_extract.py  Extracción PDF → data/cipm.json con validación
 ```
 
-### Extensiones previstas (no implementadas)
+### Búsqueda documental y exportación
 
-Filtros por decisión/fecha/nº CIPM, histórico completo por medicamento, informes públicos de financiación, financiación vigente, exportación y actualización automática de nuevas CIPM. La separación `data` / `search` / `render` permite añadirlas sin tocar EvidenceGap Radar; la actualización automática solo tendría que regenerar `data/cipm.json` con el mismo esquema.
+El selector «Buscar por» permite consultar el medicamento (incluidos CN y ATC),
+las indicaciones documentadas o el número exacto de sesión. En indicaciones,
+todos los términos deben coincidir en un mismo campo: indicación objeto,
+indicación citada o indicación financiada según el documento. Se puede explorar
+por tipo, clase de documento o año de reunión sin escribir una consulta.
+
+El CSV contiene todos los resultados filtrados en el orden seleccionado. Incluye
+identificador, origen, provisionalidad, página, enlace oficial y copia local
+cuando constan, fecha de actualización de la base y fecha de reunión más reciente
+incorporada. La transcripción Markdown se identifica como tal; se conservan los
+campos ausentes. Para comprobar la financiación vigente se enlaza al buscador
+oficial BIFIMED. La indicación financiada en un expediente describe ese documento.
+
+### Extensiones previstas
+
+Filtros por decisión normalizada y rango de fechas, histórico completo por medicamento, informes públicos de financiación y consulta integrada de financiación vigente. La separación `data` / `search` / `render` permite añadirlas sin tocar EvidenceGap Radar; la actualización automática solo tendría que regenerar `data/cipm.json` con el mismo esquema.
 
 ---
 

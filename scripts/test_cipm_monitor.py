@@ -118,6 +118,40 @@ class MonitorTests(unittest.TestCase):
         self.assertEqual(len(data['records']), 62)
         self.assertFalse(synchronize(root=self.root, fetch=fetch)['changed'])
 
+    def test_new_notes_mode_publishes_valid_note_and_leaves_agreement_for_review(self):
+        shutil.copy2(PDF, self.root / 'fuentes' / PDF.name)
+        note = 'Nota_informativa_CIPM_2026-11-18.pdf'
+        url = 'https://www.sanidad.gob.es' + PREFIX + 'docs/Nota_informativa_CIPM_Noviembre_2026.pdf'
+        payload = (ROOT / 'fuentes' / note).read_bytes()
+
+        def fetch(target, limit):
+            if target == INDEX:
+                return f'<a href="{NEW}">Acta</a><a href="{url}">Nota</a>'.encode()
+            self.assertEqual(target, url)
+            return payload
+
+        def warn(staging):
+            validate(staging)
+            target = staging / 'data/cipm.json'
+            data = json.loads(target.read_text())
+            next(doc for doc in data['meta']['documentos'] if doc['archivo'] == note)['avisos'] = ['Revisar']
+            target.write_text(json.dumps(data))
+
+        with self.assertRaises(MonitorFailure):
+            synchronize(root=self.root, fetch=fetch, validator=warn, new_notes_only=True)
+        self.assertFalse((self.root / 'fuentes' / note).exists())
+        self.assertFalse((self.root / 'data/cipm-monitor.json').exists())
+
+        result = synchronize(root=self.root, fetch=fetch, new_notes_only=True)
+        self.assertEqual(result['added'], [{'archivo': note, 'url': url}])
+        self.assertEqual(result['revised'], [])
+        self.assertFalse((self.root / 'fuentes/Acuerdos_CIPM_272.pdf').exists())
+        records = json.loads((self.root / 'data/cipm.json').read_text())['records']
+        note_records = [r for r in records if r['fuente'] == 'nota']
+        self.assertEqual(len(note_records), 8)
+        self.assertTrue(all(r['provisional'] for r in note_records))
+        self.assertFalse(synchronize(root=self.root, fetch=fetch, new_notes_only=True)['changed'])
+
     def test_legacy_header_is_identified_from_real_source_text(self):
         # Text of the official 2021 extraordinary session that blocked the first run.
         text = (ROOT / 'fuentes/20211025_ACUERDOS_CIPM_EXTRAORDINARIA_2162.md').read_text()

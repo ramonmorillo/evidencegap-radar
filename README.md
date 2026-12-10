@@ -267,10 +267,13 @@ El monitor `scripts/cipm_monitor.py`:
    no estén registrados. Una nueva URL con contenido idéntico no duplica el PDF.
 4. Prepara las fuentes en un directorio temporal y ejecuta el extractor completo.
    Solo aplica el lote al checkout si la validación termina correctamente.
-5. Ejecuta las pruebas y abre o actualiza **un único PR** desde
-   `automation/cipm-novedades`. No hace merge ni publica datos automáticamente.
-   Esa rama pertenece al workflow y se puede reemplazar al actualizar la propuesta;
-   no debe editarse manualmente.
+5. Procesa primero las notas nuevas con fecha posterior a la última incorporada.
+   Para publicarlas automáticamente, el extractor debe recuperar registros sin
+   avisos y deben pasar las pruebas. GitHub guarda las fuentes y el JSON en la
+   rama principal y solicita la publicación en GitHub Pages.
+6. Los acuerdos, revisiones y otros cambios documentales siguen el circuito de
+   revisión. El monitor abre o actualiza un único PR desde
+   `automation/cipm-novedades`, una rama reservada para este flujo.
 
 Un formato no reconocido, una discrepancia del índice o un error del proceso
 abre o actualiza la incidencia **«CIPM: actualización automática pendiente»**.

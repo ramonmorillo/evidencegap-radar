@@ -174,7 +174,7 @@ def historical_by_name(url, latest_session, latest_note):
     return False
 
 
-def synchronize(root=ROOT, index=INDEX, fetch=download, identify=pdf_identity, validator=validate):
+def synchronize(root=ROOT, index=INDEX, fetch=download, identify=pdf_identity, validator=validate, new_notes_only=False):
     root = Path(root)
     current = json.loads((root / 'data/cipm.json').read_text())
     docs = current['meta']['documentos']
@@ -198,6 +198,8 @@ def synchronize(root=ROOT, index=INDEX, fetch=download, identify=pdf_identity, v
         changed_files = set()
         for url in urls:
             previous = state['documents'].get(url)
+            if new_notes_only and (previous or 'nota' not in unquote(urlsplit(url).path).rsplit('/', 1)[-1].lower()):
+                continue
             # Backfill of missing historical sessions is a separate editorial task.
             # Recheck URLs already monitored even when their session is older.
             if not previous and historical_by_name(url, latest_session, latest_note):
@@ -215,6 +217,8 @@ def synchronize(root=ROOT, index=INDEX, fetch=download, identify=pdf_identity, v
             if previous and previous['sha256'] == sha:
                 continue
             if sha in local_hashes:
+                if new_notes_only:
+                    continue
                 filename = local_hashes[sha]
                 state['documents'][url] = {'sha256': sha, 'archivo': filename}
                 if filename in entries and not entries[filename].get('url'):
@@ -232,6 +236,8 @@ def synchronize(root=ROOT, index=INDEX, fetch=download, identify=pdf_identity, v
                 continue
             existing = next((d for d in docs if d['tipo'] == kind and
                              (d.get('cipm') == session if session else d['fecha'] == date)), None)
+            if new_notes_only and (kind != 'nota' or existing or date <= latest_note):
+                continue
             if existing and existing['fecha'] != date:
                 raise ValueError('Una sesión existente aparece con otra fecha; requiere revisión')
             if previous and previous['archivo'] in {d['archivo'] for d in docs}:
@@ -260,6 +266,13 @@ def synchronize(root=ROOT, index=INDEX, fetch=download, identify=pdf_identity, v
             # Nothing in the checkout is changed until the entire batch validates.
             try:
                 validator(staging)
+                if new_notes_only:
+                    added = {doc['archivo'] for doc in report['added']}
+                    extracted = json.loads((staging / 'data/cipm.json').read_text())
+                    notes = {doc['archivo']: doc for doc in extracted['meta']['documentos']
+                             if doc['tipo'] == 'nota' and doc['archivo'] in added}
+                    if set(notes) != added or any(not doc['registros'] or doc['avisos'] for doc in notes.values()):
+                        raise ValueError('Una nota nueva presenta avisos o no contiene registros')
             except (Exception, SystemExit) as error:
                 pending = report['added'] + report['revised']
                 raise MonitorFailure('validación del lote', [d['url'] for d in pending]) from error
@@ -277,9 +290,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--index-url', default=INDEX)
     parser.add_argument('--report', type=Path, default=Path('/tmp/cipm-monitor-report.json'))
+    parser.add_argument('--new-notes-only', action='store_true',
+                        help='Valida únicamente notas nuevas sin avisos para publicación automática')
     args = parser.parse_args()
     try:
-        report = synchronize(index=args.index_url)
+        report = synchronize(index=args.index_url, new_notes_only=args.new_notes_only)
     except (Exception, SystemExit) as error:
         # The report contains no response bodies, credentials or remote error text.
         report = {'changed': False, 'error': type(error).__name__,

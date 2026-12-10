@@ -1,6 +1,7 @@
 // CIPM Finder — controlador del módulo.
 // Se inicializa de forma diferida (la primera vez que se abre la pestaña) y
 // no comparte estado con EvidenceGap Radar.
+import { initCipmActivity } from "./activity.js";
 import { loadCipmData } from "./data.js";
 import { buildIndex, search, sortRecords, filterByType, typeOptions } from "./search.js";
 import { renderResults, renderHistory, renderEmpty, renderIdle, renderFilteredOut, coverageText, renderCoverage, formatDate } from "./render.js";
@@ -73,6 +74,16 @@ async function setup() {
     session: "Ej. 271"
   };
   let hits = [];
+  let selectedDocument = "";
+
+  function selectDocument(archivo) {
+    clearTimeout(timer);
+    input.value = typeSel.value = sourceSel.value = yearSel.value = "";
+    scopeSel.value = "medicine";
+    selectedDocument = archivo;
+    run();
+    $("cipmResultsTitle").focus();
+  }
 
   function run() {
     input.placeholder = hints[scopeSel.value];
@@ -85,14 +96,16 @@ async function setup() {
     filterCount.textContent = activeFilters ? `${activeFilters} ${activeFilters === 1 ? "activo" : "activos"}` : "";
     hits = [];
     exportBtn.disabled = true;
-    if (!state.query.trim() && !activeFilters) {
+    if (!state.query.trim() && !activeFilters && !selectedDocument) {
       countEl.textContent = "";
       out.innerHTML = renderIdle(state.data.records.length);
       return;
     }
     const all = state.query.trim()
       ? search(state.index, state.query, scopeSel.value)
-      : state.data.records;
+      : selectedDocument
+        ? state.data.records.filter(record => record.archivo === selectedDocument)
+        : state.data.records;
     const filtered = filterByType(all, state.tipo).filter(r =>
       (!sourceSel.value || r.fuente === sourceSel.value) &&
       (!yearSel.value || r.fecha?.startsWith(yearSel.value + "-")));
@@ -101,6 +114,8 @@ async function setup() {
     const hidden = all.length - hits.length;
     const groups = state.view === "history" && hits.length ? groupByActive(hits, state.order) : null;
     countEl.textContent = [
+      selectedDocument ? (all[0]?.fuente === "nota"
+        ? `Nota del ${formatDate(all[0].fecha)}` : `Acta CIPM ${all[0]?.cipm}`) : "",
       hits.length ? `${hits.length} ${hits.length === 1 ? "aparición" : "apariciones"}` : "",
       groups ? `${groups.length} principio${groups.length !== 1 ? "s" : ""} activo${groups.length !== 1 ? "s" : ""}` : "",
       hidden ? `${hidden} oculta${hidden !== 1 ? "s" : ""} por los filtros` : ""
@@ -111,7 +126,11 @@ async function setup() {
   }
 
   let timer;
-  input.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(run, 200); });
+  input.addEventListener("input", () => {
+    selectedDocument = "";
+    clearTimeout(timer);
+    timer = setTimeout(run, 200);
+  });
   input.addEventListener("keydown", (e) => {
     if (e.key === "Enter") { e.preventDefault(); clearTimeout(timer); run(); }
   });
@@ -120,6 +139,7 @@ async function setup() {
     clearTimeout(timer);
     input.value = typeSel.value = sourceSel.value = yearSel.value = "";
     scopeSel.value = "medicine";
+    selectedDocument = "";
     run();
     input.focus();
   });
@@ -140,5 +160,6 @@ async function setup() {
   orderSel.addEventListener("change", run);
   if (viewSel) viewSel.addEventListener("change", run);
 
+  initCipmActivity($("cipmActivity"), state.data.records, meta.documentos, selectDocument);
   run();
 }

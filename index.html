@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="icon" href="data:," />
   <link rel="stylesheet" href="styles.css?v=20260217_5" />
-  <link rel="stylesheet" href="css/cipm.css?v=20261210_1" />
+  <link rel="stylesheet" href="css/cipm.css?v=20261210_2" />
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "5a04dad56e064c7ab68ffed70d23e732"}'></script><!-- End Cloudflare Web Analytics -->
 </head>
 
@@ -221,10 +221,25 @@
       <div id="cipmStatus" class="cipm-status hidden" aria-live="polite"></div>
     </section>
 
+    <section class="card cipm-activity" id="cipmActivity" hidden aria-labelledby="cipmRecentTitle">
+      <h2 id="cipmRecentTitle">Últimos documentos incorporados</h2>
+      <div class="cipm-recent"></div>
+      <details class="cipm-activity-chart">
+        <summary>Actividad por reunión</summary>
+        <label class="cipm-field">Año de actividad
+          <select id="cipmActivityYear"></select>
+        </label>
+        <p class="cipm-activity-total" aria-live="polite"></p>
+        <p class="cipm-muted">Recuento por bloque del acta. Las notas provisionales quedan fuera del gráfico.</p>
+        <ul class="cipm-activity-legend"></ul>
+        <ul class="cipm-meetings"></ul>
+      </details>
+    </section>
+
     <section class="card">
       <div class="cipm-results-bar">
         <div>
-          <h2>Apariciones en acuerdos CIPM</h2>
+          <h2 id="cipmResultsTitle" tabindex="-1">Apariciones en acuerdos CIPM</h2>
           <span id="cipmCount" class="cipm-count" aria-live="polite"></span>
         </div>
         <div class="cipm-view-tools">

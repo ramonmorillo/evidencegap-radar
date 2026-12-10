@@ -18,15 +18,15 @@ export function normalizeCode(s) {
 }
 
 /**
- * Prepara un índice de búsqueda por registro. Solo se indexan los campos
- * de identificación del medicamento (principio activo, nombre comercial,
- * código ATC y código nacional) para evitar falsos positivos en textos libres.
+ * Prepara índices separados para identificar medicamentos y buscar indicaciones.
  */
 export function buildIndex(records) {
   return records.map(r => ({
     record: r,
     // ATC incluido: permite buscar por código (p. ej. "L01FF")
     text: normalizeText([r.principioActivo, r.nombreComercial, r.atc].filter(Boolean).join(" | ")),
+    indications: [r.indicacionObjeto, r.indicacion, r.indicacionFinanciada]
+      .filter(Boolean).map(normalizeText),
     codes: r.codigoNacional.map(normalizeCode).filter(Boolean)
   }));
 }
@@ -35,10 +35,26 @@ export function buildIndex(records) {
  * Coincidencia AND por términos: cada término debe aparecer en el texto
  * (principio activo / nombre comercial) o como prefijo/subcadena de algún CN.
  */
-export function search(index, query) {
+export function search(index, query, scope = "medicine") {
   const q = normalizeText(query);
   if (!q) return [];
+  if (scope === "session") {
+    const session = /^(?:cipm\s+)?(\d+)$/.exec(q)?.[1];
+    if (!session) return [];
+    return index.filter(({ record }) => record.fuente === "acuerdos" && record.cipm === session)
+      .map(({ record }) => record);
+  }
   const terms = q.split(" ");
+  if (scope === "indication") {
+    return index.filter(entry => entry.indications.some(text => terms.every(t => text.includes(t))))
+      .map(entry => entry.record);
+  }
+  const fullCode = /^(?:cn\s+)?(\d{3}[ .-]?\d{3}(?:[.-]\d)?)$/.exec(q)?.[1];
+  if (fullCode) {
+    const digits = normalizeCode(fullCode);
+    return index.filter(entry => entry.codes.some(code => code.length >= 6 && code.startsWith(digits)))
+      .map(entry => entry.record);
+  }
   return index
     .filter(entry => terms.every(t => {
       if (entry.text.includes(t)) return true;

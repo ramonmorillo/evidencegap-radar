@@ -5,6 +5,7 @@ import { loadCipmData } from "./data.js";
 import { buildIndex, search, sortRecords, filterByType, typeOptions } from "./search.js";
 import { renderResults, renderHistory, renderEmpty, renderIdle, renderFilteredOut, coverageText, renderCoverage, formatDate } from "./render.js";
 import { groupByActive } from "./history.js";
+import { resultsCsv } from "./export.js";
 import { esc } from "../util.js";
 
 let initPromise = null;
@@ -23,6 +24,11 @@ async function setup() {
   const typeSel    = $("cipmType");
   const orderSel   = $("cipmOrder");
   const viewSel    = $("cipmView");
+  const scopeSel   = $("cipmScope");
+  const sourceSel  = $("cipmSource");
+  const yearSel    = $("cipmYear");
+  const filterCount = $("cipmFilterCount");
+  const exportBtn  = $("cipmExport");
   const out        = $("cipmResults");
   const countEl    = $("cipmCount");
   const statusEl   = $("cipmStatus");
@@ -58,24 +64,46 @@ async function setup() {
     typeOptions(state.data.records)
       .map(o => `<option value="${esc(o.key)}">${esc(o.label)} (${o.count})</option>`).join("");
 
+  const years = [...new Set(state.data.records.map(r => r.fecha?.slice(0, 4)).filter(Boolean))].sort().reverse();
+  for (const year of years) yearSel.add(new Option(year, year));
+
+  const hints = {
+    medicine: "Principio activo, nombre comercial, CN o ATC",
+    indication: "Ej. dermatitis atópica",
+    session: "Ej. 271"
+  };
+  let hits = [];
+
   function run() {
+    input.placeholder = hints[scopeSel.value];
     state.query = input.value;
     state.tipo = typeSel.value;
     state.order = orderSel.value;
     state.view = viewSel ? viewSel.value : "list";
-    if (!state.query.trim()) {
+    const activeFilters = [state.tipo, sourceSel.value, yearSel.value].filter(Boolean).length;
+    filterCount.hidden = activeFilters === 0;
+    filterCount.textContent = activeFilters ? `${activeFilters} ${activeFilters === 1 ? "activo" : "activos"}` : "";
+    hits = [];
+    exportBtn.disabled = true;
+    if (!state.query.trim() && !activeFilters) {
       countEl.textContent = "";
       out.innerHTML = renderIdle(state.data.records.length);
       return;
     }
-    const all = search(state.index, state.query);
-    const hits = sortRecords(filterByType(all, state.tipo), state.order);
+    const all = state.query.trim()
+      ? search(state.index, state.query, scopeSel.value)
+      : state.data.records;
+    const filtered = filterByType(all, state.tipo).filter(r =>
+      (!sourceSel.value || r.fuente === sourceSel.value) &&
+      (!yearSel.value || r.fecha?.startsWith(yearSel.value + "-")));
+    hits = sortRecords(filtered, state.order);
+    exportBtn.disabled = hits.length === 0;
     const hidden = all.length - hits.length;
     const groups = state.view === "history" && hits.length ? groupByActive(hits, state.order) : null;
     countEl.textContent = [
       hits.length ? `${hits.length} ${hits.length === 1 ? "aparición" : "apariciones"}` : "",
       groups ? `${groups.length} principio${groups.length !== 1 ? "s" : ""} activo${groups.length !== 1 ? "s" : ""}` : "",
-      hidden ? `${hidden} oculta${hidden !== 1 ? "s" : ""} por el filtro de tipo` : ""
+      hidden ? `${hidden} oculta${hidden !== 1 ? "s" : ""} por los filtros` : ""
     ].filter(Boolean).join(" · ");
     if (hits.length) out.innerHTML = groups ? renderHistory(groups) : renderResults(hits);
     else if (all.length) out.innerHTML = renderFilteredOut(all.length);
@@ -88,7 +116,26 @@ async function setup() {
     if (e.key === "Enter") { e.preventDefault(); clearTimeout(timer); run(); }
   });
   btnSearch.addEventListener("click", () => { clearTimeout(timer); run(); });
-  btnClear.addEventListener("click", () => { input.value = ""; typeSel.value = ""; run(); input.focus(); });
+  btnClear.addEventListener("click", () => {
+    clearTimeout(timer);
+    input.value = typeSel.value = sourceSel.value = yearSel.value = "";
+    scopeSel.value = "medicine";
+    run();
+    input.focus();
+  });
+  for (const select of [scopeSel, sourceSel, yearSel]) select.addEventListener("change", run);
+  exportBtn.addEventListener("click", () => {
+    clearTimeout(timer);
+    run();
+    if (!hits.length) return;
+    const csv = resultsCsv(hits, meta, document.baseURI);
+    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = "cipm-resultados.csv";
+    anchor.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
   typeSel.addEventListener("change", run);
   orderSel.addEventListener("change", run);
   if (viewSel) viewSel.addEventListener("change", run);

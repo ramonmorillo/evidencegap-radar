@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-200 -135 400 270">
+  <defs>
+    <pattern id="dots" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="6" cy="6" r=".9" fill="#abcac4"/></pattern>
+    <linearGradient id="beam" x2="95%" y2="35%"><stop stop-color="#009885" stop-opacity="0"/><stop offset="1" stop-color="#009885" stop-opacity=".35"/></linearGradient>
+  </defs>
+  <rect x="-180" y="-108" width="360" height="216" fill="url(#dots)" opacity=".55"/>
+  <g stroke="#99bfb9" fill="none">
+    <circle r="124" stroke-dasharray="1 5" stroke-width="4"/>
+    <circle r="113"/><circle r="85"/><circle r="57"/><circle r="29"/>
+    <path d="M-155 0H155M0-132V132M-80-80L80 80M-80 80L80-80" stroke-dasharray="4 4"/>
+    <path d="M-113 0A113 113 0 0 1-51-101M113 0A113 113 0 0 1 57 98" stroke="#00756f" stroke-width="2"/>
+  </g>
+  <path d="M0 0V-113A113 113 0 0 1 96-59Z" fill="url(#beam)"/>
+  <path d="M0 0L106-65" stroke="#00756f" stroke-width="2"/>
+  <g fill="#00756f">
+    <circle cx="68" cy="-42" r="15" opacity=".17"/><circle cx="68" cy="-42" r="7"/>
+    <circle cx="-45" cy="35" r="11" opacity=".18"/><circle cx="-45" cy="35" r="5"/>
+    <circle cx="-84" cy="-28" r="4"/><circle cx="27" cy="72" r="4"/>
+  </g>
+  <g fill="#102834"><circle r="6"/><circle cx="-26" cy="-51" r="5"/><circle cx="53" cy="23" r="4"/><circle cx="-73" cy="71" r="3"/></g>
+</svg>

@@ -5,16 +5,15 @@
   <title>EvidenceGap Radar</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="icon" href="data:," />
-  <link rel="stylesheet" href="styles.css?v=20260217_5" />
-  <link rel="stylesheet" href="css/cipm.css?v=20261210_2" />
+  <link rel="stylesheet" href="styles.css?v=202612" />
+  <link rel="stylesheet" href="css/cipm.css?v=202612" />
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "5a04dad56e064c7ab68ffed70d23e732"}'></script><!-- End Cloudflare Web Analytics -->
 </head>
 
 <body>
 
   <header class="header">
-    <h1>EvidenceGap Radar</h1>
-    <p class="author">Creado por Ramón Morillo · Febrero 2026</p>
+    <p class="author"><strong>Ramón Morillo Verdugo</strong>Farmacia hospitalaria · Investigación · Herramientas digitales</p>
     <nav class="app-tabs" role="tablist" aria-label="Módulos">
       <button type="button" class="app-tab" role="tab" id="tab-radar" data-tab="radar" aria-controls="panel-radar" aria-selected="true">EvidenceGap Radar</button>
       <button type="button" class="app-tab" role="tab" id="tab-cipm" data-tab="cipm" aria-controls="panel-cipm" aria-selected="false" tabindex="-1">CIPM Finder</button>
@@ -25,6 +24,8 @@
 
     <!-- Texto explicativo -->
     <section class="card intro-card">
+      <div class="eyebrow">Investigación en farmacia hospitalaria</div>
+      <h1>EvidenceGap <span>Radar</span></h1>
       <p class="intro-main">
         Explora rápidamente el estado de la evidencia científica. EvidenceGap Radar analiza literatura biomédica y registros de ensayos clínicos para ofrecer una visión estructurada del grado de madurez, actualidad y desarrollo de la investigación en una pregunta tipo PICO-lite.
       </p>
@@ -61,7 +62,7 @@
 
       <div class="grid">
         <div class="field">
-          <label for="population">Población</label>
+          <label for="population"><span aria-hidden="true">P</span>Población</label>
           <div class="autocomplete-wrap">
             <input id="population" type="text" placeholder="Ej: pacientes VIH" autocomplete="off" />
             <div class="ac-dropdown hidden" id="acDrop-population"></div>
@@ -74,7 +75,7 @@
         </div>
 
         <div class="field">
-          <label for="intervention">Intervención / Exposición</label>
+          <label for="intervention"><span aria-hidden="true">I</span>Intervención / Exposición</label>
           <div class="autocomplete-wrap">
             <input id="intervention" type="text" placeholder="Ej: telefarmacia" autocomplete="off" />
             <div class="ac-dropdown hidden" id="acDrop-intervention"></div>
@@ -87,7 +88,7 @@
         </div>
 
         <div class="field">
-          <label for="outcome">Outcome</label>
+          <label for="outcome"><span aria-hidden="true">O</span>Outcome</label>
           <div class="autocomplete-wrap">
             <input id="outcome" type="text" placeholder="Ej: adherencia" autocomplete="off" />
             <div class="ac-dropdown hidden" id="acDrop-outcome"></div>
@@ -100,7 +101,7 @@
         </div>
 
         <div class="field">
-          <label for="context">Contexto (opcional)</label>
+          <label for="context"><span aria-hidden="true">C</span>Contexto (opcional)</label>
           <div class="autocomplete-wrap">
             <input id="context" type="text" placeholder="Ej: farmacia hospitalaria" autocomplete="off" />
             <div class="ac-dropdown hidden" id="acDrop-context"></div>
@@ -165,7 +166,8 @@
   <main class="container tab-panel cipm-module" id="panel-cipm" role="tabpanel" aria-labelledby="tab-cipm" hidden>
 
     <section class="card intro-card cipm-intro">
-      <span class="cipm-module-label">CIPM Finder</span>
+      <div class="eyebrow">Farmacia hospitalaria · Financiación</div>
+      <h1>CIPM <span>Finder</span></h1>
       <p class="intro-main">
         Busca las apariciones de un medicamento en los acuerdos publicados de la Comisión Interministerial de Precios de los Medicamentos (CIPM).
       </p>
@@ -266,7 +268,7 @@
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <span>&copy; 2026 Ramón Morillo</span>
+      <span>Creación · Febrero de 2026</span> · <span>Actualización · Diciembre de 2026</span> · <span>&copy; 2026 Ramón Morillo</span>
       <span class="footer-sep">&middot;</span>
       <a href="about.html">Acerca de / About</a>
     </div>

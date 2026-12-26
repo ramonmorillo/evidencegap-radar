@@ -20,9 +20,17 @@
       "archivo": "Acuerdos_CIPM_274.pdf",
       "sha256": "311b8252d40a356085423446b4a020f6df20f2769b70b7b6cdc45b260f5b742b"
     },
+    "https://www.sanidad.gob.es/areas/farmacia/precios/comisionInteministerial/acuerdosNotasInformativas/docs/Acuerdos_CIPM_275_.pdf": {
+      "archivo": "Acuerdos_CIPM_275.pdf",
+      "sha256": "dcaa6e1bda2e8ac0193bf256fa44ed1c30dbcbd719ce2b520d639711032150e1"
+    },
     "https://www.sanidad.gob.es/areas/farmacia/precios/comisionInteministerial/acuerdosNotasInformativas/docs/Nota_informativa_CIPM_Diciembre_2026.pdf": {
       "archivo": "Nota_informativa_CIPM_2026-12-16.pdf",
       "sha256": "2b54c70c84a99daf34762f481cf17142eba74d354f5416331091871456c58936"
+    },
+    "https://www.sanidad.gob.es/areas/farmacia/precios/comisionInteministerial/acuerdosNotasInformativas/docs/Nota_informativa_CIPM_Diciembreeee_2026.pdf": {
+      "archivo": "Nota_informativa_CIPM_2026-12-16.pdf",
+      "sha256": "05f2ec903071bbf0ea3b37aefe1a7a924664f2cf151fdbc5ffb1e792f5490e64"
     },
     "https://www.sanidad.gob.es/areas/farmacia/precios/comisionInteministerial/acuerdosNotasInformativas/docs/Nota_informativa_CIPM_Noviembre_2026.pdf": {
       "archivo": "Nota_informativa_CIPM_2026-11-18.pdf",
